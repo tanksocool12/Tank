@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Order Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1e90ff; /* blue background */
+      margin: 0;
+      padding: 0;
+      color: white;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .product {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.2);
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+    }
+    input[type=number] {
+      width: 60px;
+      padding: 5px;
+    }
+    .checkout-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #333;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+    }
+    button {
+      padding: 10px 20px;
+      background: #00cc66;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #00994d;
+    }
+    #orders {
+      margin-top: 40px;
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Place Your Order</h1>
+    <div id="products"></div>
+    <div id="orders">
+      <h2>Submitted Orders</h2>
+      <ul id="orderList"></ul>
+    </div>
+  </div>
+
+  <div class="checkout-bar">
+    <span id="cartSummary">Cart: 0 items</span>
+    <button onclick="submitOrder()">Submit Order</button>
+  </div>
+
+  <script>
+    const products = ["Alani", "Monster", "M&Ms", "Skittles", "Zebra Cakes", "Takis", "Candy Bags"];
+    const productContainer = document.getElementById("products");
+    const orderList = document.getElementById("orderList");
+    const cartSummary = document.getElementById("cartSummary");
+
+    function renderProducts() {
+      products.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <span>${p}</span>
+          <input type="number" min="0" value="0" id="prod-${p}" onchange="updateCart()">
+        `;
+        productContainer.appendChild(div);
+      });
+    }
+
+    function updateCart() {
+      let totalItems = 0;
+      products.forEach(p => {
+        totalItems += parseInt(document.getElementById("prod-" + p).value) || 0;
+      });
+      cartSummary.textContent = "Cart: " + totalItems + " items";
+    }
+
+    function submitOrder() {
+      let order = {};
+      products.forEach(p => {
+        let qty = parseInt(document.getElementById("prod-" + p).value) || 0;
+        if (qty > 0) order[p] = qty;
+      });
+
+      if (Object.keys(order).length === 0) {
+        alert("Please select at least one product!");
+        return;
+      }
+
+      const li = document.createElement("li");
+      li.textContent = JSON.stringify(order);
+      orderList.appendChild(li);
+
+      products.forEach(p => document.getElementById("prod-" + p).value = 0);
+      updateCart();
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
